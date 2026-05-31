@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -8,19 +10,189 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Global Transitions for smooth dark mode toggling */
+body, nav, input, select, textarea, button, div, span, p, h1, h2, h3, h4, h5, h6 {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: #f3f4f6;
+  color: #171717;
   font-family: Arial, Helvetica, sans-serif;
+}
+
+input,
+textarea,
+select {
+  color: #171717;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #6b7280;
+}
+
+/* ================= DARK MODE CSS OVERRIDES ================= */
+
+.dark body {
+  background-color: #0f172a !important; /* slate-900 */
+  color: #f8fafc !important; /* slate-50 */
+}
+
+/* Dark mode card container backgrounds */
+.dark .bg-white {
+  background-color: #1e293b !important; /* slate-800 */
+  color: #f8fafc !important;
+}
+
+/* Dark mode inner cards / tables / details blocks */
+.dark .bg-gray-50,
+.dark .bg-gray-50\/50,
+.dark .bg-gray-50\/80,
+.dark .bg-gray-55\/70,
+.dark .bg-slate-50\/50,
+.dark .bg-slate-50\/80 {
+  background-color: #0f172a !important; /* slate-900 */
+  color: #e2e8f0 !important;
+}
+
+/* Dark mode glassmorphic Navbar */
+.dark nav.bg-white\/80 {
+  background-color: rgba(30, 41, 59, 0.8) !important; /* slate-800 with opacity */
+  border-color: rgba(51, 65, 85, 0.8) !important; /* slate-700 with opacity */
+}
+
+/* Text overrides */
+.dark .text-gray-900,
+.dark .text-gray-950,
+.dark .text-gray-855,
+.dark .text-gray-850,
+.dark .text-gray-800,
+.dark .text-gray-750 {
+  color: #f8fafc !important; /* slate-50 */
+}
+
+.dark .text-gray-700,
+.dark .text-gray-650,
+.dark .text-gray-600,
+.dark .text-gray-550,
+.dark .text-gray-500,
+.dark .text-gray-450,
+.dark .text-gray-400 {
+  color: #cbd5e1 !important; /* slate-300 */
+}
+
+/* Border overrides */
+.dark .border-gray-100,
+.dark .border-gray-150,
+.dark .border-gray-200,
+.dark .border-gray-250,
+.dark .border-gray-300 {
+  border-color: #334155 !important; /* slate-700 */
+}
+
+/* Inputs & Form controls */
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #0f172a !important; /* slate-900 */
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #475569 !important; /* slate-600 */
+}
+
+/* Active and Hover backgrounds */
+.dark .hover\:bg-gray-50:hover,
+.dark .hover\:bg-gray-100:hover,
+.dark .hover\:bg-gray-200:hover,
+.dark .hover\:bg-gray-150:hover {
+  background-color: #334155 !important; /* slate-700 */
+  color: #ffffff !important;
+}
+
+.dark .bg-gray-100 {
+  background-color: #334155 !important; /* slate-700 */
+  color: #e2e8f0 !important;
+}
+
+/* Accent blue states */
+.dark .text-blue-700,
+.dark .text-blue-750,
+.dark .text-blue-600 {
+  color: #60a5fa !important; /* blue-400 */
+}
+
+.dark .bg-blue-50\/50,
+.dark .bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.1) !important;
+  border-color: rgba(59, 130, 246, 0.2) !important;
+  color: #60a5fa !important;
+}
+
+/* Accent Status Badges (preserving semantic indicators) */
+.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.1) !important;
+}
+.dark .text-emerald-700 {
+  color: #34d399 !important;
+}
+.dark .border-emerald-250,
+.dark .border-emerald-200,
+.dark .border-emerald-100 {
+  border-color: rgba(16, 185, 129, 0.2) !important;
+}
+
+.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.1) !important;
+}
+.dark .text-amber-700,
+.dark .text-amber-750 {
+  color: #fbbf24 !important;
+}
+.dark .border-amber-250,
+.dark .border-amber-200,
+.dark .border-amber-100 {
+  border-color: rgba(245, 158, 11, 0.2) !important;
+}
+
+.dark .bg-rose-50 {
+  background-color: rgba(239, 68, 68, 0.1) !important;
+}
+.dark .text-rose-700 {
+  color: #f87171 !important;
+}
+.dark .border-rose-250,
+.dark .border-rose-200,
+.dark .border-rose-150,
+.dark .border-rose-100 {
+  border-color: rgba(239, 68, 68, 0.2) !important;
+}
+
+.dark .bg-yellow-50 {
+  background-color: rgba(234, 179, 8, 0.1) !important;
+}
+.dark .text-yellow-700 {
+  color: #fde047 !important;
+}
+.dark .border-yellow-200 {
+  border-color: rgba(234, 179, 8, 0.2) !important;
+}
+
+/* Admin Dashboard Specific Details */
+.dark .shadow-inner {
+  box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.3) !important;
+}
+
+.dark pre {
+  background-color: #020617 !important; /* slate-950 */
+  color: #cbd5e1 !important;
+  border-color: #1e293b !important;
 }

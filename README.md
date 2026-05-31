@@ -1,36 +1,135 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Premium E-Commerce Storefront (Flipkart-Style)
 
-## Getting Started
+A premium, full-stack e-commerce application built using Next.js, Supabase, Tailwind CSS/Vanilla CSS, and Lucide Icons. Designed with rich aesthetics, smooth transitions, glassmorphic blurs, global dark mode, and a dynamic Flipkart-inspired interface.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 🚀 Core Features
+
+### 🛒 Customer Storefront
+* **Circle Category Navigation**: Circular quick-links row with premium gradient badges for Mobiles, Electronics, Fashion, Home & Living, Appliances, and Beauty & Toys.
+* **Deals of the Day Ticking Timer**: Dynamic promotional banner with a live ticking countdown timer showing remaining hours/minutes/seconds until midnight.
+* **Flipkart Assured Integration**: The iconic `f+ assured` logo branding embedded inside product grid cards and the product details page.
+* **SuperCoins Loyalty Rewards**: Integrated `¢ Earn 50 SuperCoins` rewards flags on catalog cards and detail panels.
+* **Interactive Cart & Wishlist**: Sticky 2-column sidebar summary, instant add-to-cart quantifiers, and responsive heart wishlist selectors synced with `localStorage`.
+* **Dynamic Profile & Address Book**: Manage contact coordinates (Full Name, Phone) and register/edit multiple addresses (Home, Office, etc.) with default tags.
+
+### 💳 Checkout & Order Tracking
+* **Address Selector**: Instantly pick from saved addresses in your profile or write a new one (fields auto-populate dynamically).
+* **Multi-Method Payments**: Support Cash on Delivery (COD), Credit Card, UPI Apps, and Net Banking with input length validations.
+* **Interactive Payment Gateway**: Visual authorization loading steps ("Connecting to gateway...", "Authorizing ₹X...", "Success!") for cards/UPI/banking before final order creation.
+* **Visual Order Tracker**: A step-by-step progress stepper (Order Placed, Shipped, Out for Delivery, Delivered) using checkmarks and glowing colors. Handled Cancelled orders with warning boxes and refund status.
+
+### 🛡️ Admin Dashboard (`/admin-dashboard`)
+* **Dynamic Role Mapping**: Access checked dynamically against the database `admins` table. (Includes an emergency bypass for `admin@gmail.com` with setup guides if tables are missing).
+* **Overview & Analytics**: Cards displaying Total Sales, Total Orders, Average Order Value, and Active Products.
+* **Product Image Local File Uploads**: Upload images directly from your computer to the Supabase `product-images` storage bucket, with text URL fallback and preview windows.
+* **Coupons Subsystem**: Sub-tab showing registered coupons, active switches, and an entry form to create codes (Percentage or Flat discounts) with validation rules.
+* **Admin Directory**: Manage administrator privileges, add emails, or remove them with safeguards against self-deletion or removing the last admin.
+
+---
+
+## 🛠️ Technology Stack
+* **Framework**: [Next.js](https://nextjs.org/) (Client-side components, Routing, static prerendering)
+* **Backend Database & Storage**: [Supabase](https://supabase.com/) (PostgreSQL client integration & Cloud Storage)
+* **Styling**: Tailwind CSS & Vanilla CSS Variables (supporting system/preference theme shifts)
+* **Icons**: [Lucide React](https://lucide.dev/)
+
+---
+
+## ⚙️ Project Setup
+
+### 1. Environment Variables (`.env.local`)
+Create a `.env.local` file in the root directory and add your Supabase credentials:
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Supabase Storage Setup
+1. Go to your **Supabase Dashboard** -> **Storage**.
+2. Click **New Bucket** and name it **`product-images`**.
+3. Toggle **"Public bucket"** to **ON** (this allows the storefront to fetch uploaded product image URLs).
+4. Save the bucket.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Database Schema Setup
+Go to **Supabase Dashboard** -> **SQL Editor** -> **New query**, paste the following SQL script, and click **Run**:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sql
+-- 1. Create admins table
+CREATE TABLE IF NOT EXISTS public.admins (
+    email TEXT PRIMARY KEY,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
+);
 
-## Learn More
+-- Insert default admin email
+INSERT INTO public.admins (email) 
+VALUES ('admin@gmail.com') 
+ON CONFLICT DO NOTHING;
 
-To learn more about Next.js, take a look at the following resources:
+-- 2. Create coupons table
+CREATE TABLE IF NOT EXISTS public.coupons (
+    code TEXT PRIMARY KEY,
+    discount_type TEXT NOT NULL CHECK (discount_type IN ('percentage', 'fixed')),
+    discount_value NUMERIC NOT NULL,
+    active BOOLEAN DEFAULT true NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
+);
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+-- Insert sample coupons
+INSERT INTO public.coupons (code, discount_type, discount_value, active)
+VALUES 
+  ('WELCOME10', 'percentage', 10, true),
+  ('FLAT500', 'fixed', 500, true)
+ON CONFLICT DO NOTHING;
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+-- 3. Create orders table
+CREATE TABLE IF NOT EXISTS public.orders (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    user_email TEXT NOT NULL,
+    total_price NUMERIC NOT NULL,
+    items JSONB NOT NULL,
+    status TEXT DEFAULT 'Pending' NOT NULL,
+    payment_method TEXT DEFAULT 'COD' NOT NULL,
+    payment_status TEXT DEFAULT 'Pending' NOT NULL,
+    shipping_name TEXT,
+    shipping_address TEXT,
+    shipping_city TEXT,
+    shipping_state TEXT,
+    shipping_zip TEXT,
+    shipping_phone TEXT,
+    coupon_code TEXT,
+    discount_amount NUMERIC DEFAULT 0,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
+);
 
-## Deploy on Vercel
+-- 4. Disable RLS policies for local simplicity (optional)
+ALTER TABLE public.admins DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.coupons DISABLE ROW LEVEL SECURITY;
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+-- 5. Add Performance Indexes (Prevents database search lag as data grows)
+CREATE INDEX IF NOT EXISTS idx_orders_user_email ON public.orders (user_email);
+CREATE INDEX IF NOT EXISTS idx_orders_created_at ON public.orders (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_addresses_user_email ON public.addresses (user_email);
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## 🏃 Running Locally
+
+First, install dependencies:
+```bash
+npm install
+```
+
+Start the development server:
+```bash
+npm run dev
+```
+Open **[http://localhost:3000](http://localhost:3000)** in your browser.
+
+Build for production:
+```bash
+npm run build
+```
+This tests static prerendering, compiles TypeScript, and runs tree-shaking optimizations.
